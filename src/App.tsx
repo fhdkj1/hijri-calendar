@@ -105,31 +105,16 @@ export function App() {
     return [];
   });
 
-  // Selected date: loaded from localStorage so refresh keeps the user on the exact same date
+  // Selected date: Always initialized to today's date directly on application launch/restart
   const [currentYear, setCurrentYear] = useState<number>(() => {
-    const saved = localStorage.getItem('hijri_selected_year');
-    if (saved !== null) {
-      const p = parseInt(saved, 10);
-      if (!isNaN(p)) return p;
-    }
     const initH = getHijriFromGregorian(new Date());
     return initH.year;
   });
   const [currentMonth, setCurrentMonth] = useState<number>(() => {
-    const saved = localStorage.getItem('hijri_selected_month');
-    if (saved !== null) {
-      const p = parseInt(saved, 10);
-      if (!isNaN(p)) return p;
-    }
     const initH = getHijriFromGregorian(new Date());
     return initH.month;
   });
   const [selectedDay, setSelectedDay] = useState<number>(() => {
-    const saved = localStorage.getItem('hijri_selected_day');
-    if (saved !== null) {
-      const p = parseInt(saved, 10);
-      if (!isNaN(p)) return p;
-    }
     const initH = getHijriFromGregorian(new Date());
     return initH.day;
   });
@@ -139,13 +124,7 @@ export function App() {
     return getHijriFromGregorian(new Date(), adjustment);
   }, [adjustment]);
 
-  // Persist selected date and tab locally so refresh preserves them
-  useEffect(() => {
-    localStorage.setItem('hijri_selected_year', currentYear.toString());
-    localStorage.setItem('hijri_selected_month', currentMonth.toString());
-    localStorage.setItem('hijri_selected_day', selectedDay.toString());
-  }, [currentYear, currentMonth, selectedDay]);
-
+  // Persist active tab locally
   useEffect(() => {
     localStorage.setItem('hijri_active_tab', activeTab);
   }, [activeTab]);
@@ -240,11 +219,11 @@ export function App() {
 
     if (first.gregorianYear === last.gregorianYear) {
       if (first.gregorianMonth === last.gregorianMonth) {
-        return `${first.gregorianMonthNameAr} ${num(first.gregorianYear)} م`;
+        return `${first.gregorianMonthNameAr} (${num(first.gregorianMonth)}) ${num(first.gregorianYear)} م`;
       }
-      return `${first.gregorianMonthNameAr} - ${last.gregorianMonthNameAr} ${num(first.gregorianYear)} م`;
+      return `${first.gregorianMonthNameAr} (${num(first.gregorianMonth)}) - ${last.gregorianMonthNameAr} (${num(last.gregorianMonth)}) ${num(first.gregorianYear)} م`;
     }
-    return `${first.gregorianMonthNameAr} ${num(first.gregorianYear)} - ${last.gregorianMonthNameAr} ${num(last.gregorianYear)} م`;
+    return `${first.gregorianMonthNameAr} (${num(first.gregorianMonth)}) ${num(first.gregorianYear)} - ${last.gregorianMonthNameAr} (${num(last.gregorianMonth)}) ${num(last.gregorianYear)} م`;
   }, [calendarData.days, useArabicDigits]);
 
   // Keep selected day within valid month days

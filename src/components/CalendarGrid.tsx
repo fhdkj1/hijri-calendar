@@ -113,23 +113,18 @@ export const CalendarGrid = ({
                 )}
               </div>
 
-              {/* Bottom: Smaller Gregorian Date + Tiny Event Indicator */}
+              {/* Bottom: Smaller Gregorian Date + Event Icon */}
               <div className="w-full flex items-center justify-center gap-1">
                 {/* Gregorian Day Number */}
                 <span className="font-sans text-[9px] sm:text-[10px] text-[#8C8C8C] font-medium leading-none">
                   {dayInfo.gregorianDay}
                 </span>
 
-                {/* Small indicator: Flag or tiny sand-gold dot for occasions */}
-                {firstEventIcon === 'flag' ? (
+                {/* Event Icon Indicator */}
+                {firstEventIcon ? (
                   <div className="shrink-0 -mt-0.5" title={firstEventTitle || ''}>
-                    <EventIconRenderer icon="flag" size={10} />
+                    <EventIconRenderer icon={firstEventIcon} size={11} />
                   </div>
-                ) : hasEvent || noteInfo ? (
-                  <div
-                    className="w-1.5 h-1.5 rounded-full bg-[#B68B4C] shrink-0"
-                    title={firstEventTitle || ''}
-                  />
                 ) : null}
               </div>
             </div>

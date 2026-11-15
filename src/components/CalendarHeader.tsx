@@ -56,8 +56,8 @@ export const CalendarHeader = ({
 
   const monthName = HIJRI_MONTHS_AR[hijriMonth - 1];
 
-  // Hijri Month label: only month and year (e.g. "ذو الحجة ١٤٣٥ هـ")
-  const formattedHeader = `${monthName} ${num(hijriYear)} هـ`;
+  // Hijri Month label: month name with month number and year (e.g. "ذو الحجة (١٢) ١٤٣٥ هـ")
+  const formattedHeader = `${monthName} (${num(hijriMonth)}) ${num(hijriYear)} هـ`;
 
   // Searchable events across all 12 Hijri months + user notes
   const searchableEvents = useMemo(() => {
