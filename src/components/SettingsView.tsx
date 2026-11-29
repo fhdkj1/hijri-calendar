@@ -152,7 +152,13 @@ export const SettingsView = ({
   // Events & Calendar Settings State
   const [categories, setCategories] = useState<string[]>(() => {
     const saved = localStorage.getItem('miqat_setting_categories');
-    return saved ? JSON.parse(saved) : ['عمل', 'عائلة', 'سفر', 'عبادات', 'شخصي'];
+    const fallback = ['عمل', 'عائلة', 'سفر', 'عبادات', 'شخصي'];
+    try {
+      const parsed = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) ? parsed.filter((c) => typeof c === 'string') : fallback;
+    } catch {
+      return fallback;
+    }
   });
   const [religiousEventsVisibility, setReligiousEventsVisibility] = useState<string>(() => {
     return localStorage.getItem('miqat_setting_religious_events') || 'الأعياد والمناسبات الإسلامية';
@@ -388,7 +394,7 @@ export const SettingsView = ({
       />
 
       {/* Top Header Bar matching Screenshot */}
-      <header className="sticky top-0 z-20 bg-[#faf8f5]/90 backdrop-blur-md px-4 py-3.5 flex items-center justify-between border-b border-neutral-200/40">
+      <header className="sticky top-0 z-20 bg-[#faf8f5]/90 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-3.5 flex items-center justify-between border-b border-neutral-200/40">
         {/* Left Back Arrow in Deep Burgundy */}
         <button
           type="button"

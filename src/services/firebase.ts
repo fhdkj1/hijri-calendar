@@ -17,6 +17,7 @@ import {
   deleteDoc,
   onSnapshot,
   getDocs,
+  writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
 import type { UserNote } from '../utils/hijriCalendar';
@@ -58,6 +59,8 @@ export async function signInWithGoogle(): Promise<User | null> {
     return result.user;
   } catch (error: any) {
     console.warn('Popup sign in failed, trying redirect:', error);
+    // The user closed the popup on purpose: don't force a full-page redirect on them
+    if (error.code === 'auth/popup-closed-by-user') return null;
     if (
       error.code === 'auth/popup-blocked' ||
       error.code === 'auth/cancelled-popup-request' ||
@@ -171,9 +174,36 @@ export async function syncLocalNotesToCloud(userId: string, localNotes: UserNote
   const existingDocs = await getDocs(notesRef);
   const existingIds = new Set(existingDocs.docs.map((d) => d.id));
 
-  for (const note of localNotes) {
-    if (!existingIds.has(note.id)) {
-      await saveNoteToCloud(userId, note);
+  // One batched commit per 450 notes instead of one network round-trip per note
+  const missing = localNotes.filter((n) => !existingIds.has(n.id));
+  for (let i = 0; i < missing.length; i += 450) {
+    const batch = writeBatch(db);
+    const now = new Date().toISOString();
+    for (const note of missing.slice(i, i + 450)) {
+      batch.set(doc(notesRef, note.id), {
+        hijriYear: note.hijriYear,
+        hijriMonth: note.hijriMonth,
+        hijriDay: note.hijriDay,
+        title: note.title,
+        details: note.details || '',
+        icon: note.icon || 'pin',
+        createdAt: note.createdAt,
+        updatedAt: now,
+      });
     }
+    await batch.commit();
+  }
+}
+
+/**
+ * Delete many notes from Cloud Firestore in batched commits
+ */
+export async function deleteNotesFromCloud(userId: string, noteIds: string[]): Promise<void> {
+  for (let i = 0; i < noteIds.length; i += 450) {
+    const batch = writeBatch(db);
+    for (const id of noteIds.slice(i, i + 450)) {
+      batch.delete(doc(db, 'hijri_users', userId, 'notes', id));
+    }
+    await batch.commit();
   }
 }

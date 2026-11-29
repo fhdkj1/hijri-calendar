@@ -4,6 +4,7 @@ import {
   getHijriMonthCalendar,
   getHijriFromGregorian,
   toArabicNumerals,
+  sanitizeNotes,
   type UserNote,
 } from './utils/hijriCalendar';
 import {
@@ -11,6 +12,7 @@ import {
   subscribeToUserNotes,
   saveNoteToCloud,
   deleteNoteFromCloud,
+  deleteNotesFromCloud,
   syncLocalNotesToCloud,
   checkRedirectAuth,
   logOut,
@@ -36,8 +38,8 @@ export function App() {
 
   // Umm al-Qura adjustment (-2 to +2 days)
   const [adjustment, setAdjustment] = useState<number>(() => {
-    const saved = localStorage.getItem('hijri_adjustment');
-    return saved !== null ? parseInt(saved, 10) : 0;
+    const saved = parseInt(localStorage.getItem('hijri_adjustment') ?? '0', 10);
+    return Number.isInteger(saved) && saved >= -2 && saved <= 2 ? saved : 0;
   });
 
   // Arabic vs Western digits toggle
@@ -57,7 +59,8 @@ export function App() {
     const saved = localStorage.getItem('hijri_deleted_islamic_events');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
       } catch {
         return [];
       }
@@ -91,13 +94,8 @@ export function App() {
     const saved = localStorage.getItem('hijri_user_notes');
     if (saved) {
       try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          // Remove all test benchmark events (preserving any custom user notes)
-          const cleanNotes = parsed.filter((n) => !n.id?.startsWith('perf-test-'));
-          localStorage.setItem('hijri_user_notes', JSON.stringify(cleanNotes));
-          return cleanNotes;
-        }
+        // Drops malformed entries and old perf-test notes
+        return sanitizeNotes(JSON.parse(saved));
       } catch {
         // fallback
       }
@@ -105,47 +103,18 @@ export function App() {
     return [];
   });
 
-  // Selected date: loaded from localStorage so refresh keeps the user on the exact same date
-  const [currentYear, setCurrentYear] = useState<number>(() => {
-    const saved = localStorage.getItem('hijri_selected_year');
-    if (saved !== null) {
-      const p = parseInt(saved, 10);
-      if (!isNaN(p)) return p;
-    }
-    const initH = getHijriFromGregorian(new Date());
-    return initH.year;
-  });
-  const [currentMonth, setCurrentMonth] = useState<number>(() => {
-    const saved = localStorage.getItem('hijri_selected_month');
-    if (saved !== null) {
-      const p = parseInt(saved, 10);
-      if (!isNaN(p)) return p;
-    }
-    const initH = getHijriFromGregorian(new Date());
-    return initH.month;
-  });
-  const [selectedDay, setSelectedDay] = useState<number>(() => {
-    const saved = localStorage.getItem('hijri_selected_day');
-    if (saved !== null) {
-      const p = parseInt(saved, 10);
-      if (!isNaN(p)) return p;
-    }
-    const initH = getHijriFromGregorian(new Date());
-    return initH.day;
-  });
+  // Selected date: Always initialized to today's date (respecting the user's adjustment)
+  const [initialToday] = useState(() => getHijriFromGregorian(new Date(), adjustment));
+  const [currentYear, setCurrentYear] = useState<number>(initialToday.year);
+  const [currentMonth, setCurrentMonth] = useState<number>(initialToday.month);
+  const [selectedDay, setSelectedDay] = useState<number>(initialToday.day);
 
   // Today's actual date
   const todayHijri = useMemo(() => {
     return getHijriFromGregorian(new Date(), adjustment);
   }, [adjustment]);
 
-  // Persist selected date and tab locally so refresh preserves them
-  useEffect(() => {
-    localStorage.setItem('hijri_selected_year', currentYear.toString());
-    localStorage.setItem('hijri_selected_month', currentMonth.toString());
-    localStorage.setItem('hijri_selected_day', selectedDay.toString());
-  }, [currentYear, currentMonth, selectedDay]);
-
+  // Persist active tab locally
   useEffect(() => {
     localStorage.setItem('hijri_active_tab', activeTab);
   }, [activeTab]);
@@ -180,9 +149,7 @@ export function App() {
         try {
           const localSaved = localStorage.getItem('hijri_user_notes');
           if (localSaved) {
-            const parsed: UserNote[] = JSON.parse(localSaved);
-            const clean = parsed.filter((n) => !n.id?.startsWith('perf-test-'));
-            await syncLocalNotesToCloud(currentUser.uid, clean);
+            await syncLocalNotesToCloud(currentUser.uid, sanitizeNotes(JSON.parse(localSaved)));
           }
         } catch (e) {
           console.error('Error syncing local notes to cloud:', e);
@@ -200,8 +167,7 @@ export function App() {
     const unsubscribe = subscribeToUserNotes(
       user.uid,
       (cloudNotes) => {
-        const cleanNotes = cloudNotes.filter((n) => !n.id.startsWith('perf-test-'));
-        setUserNotes(cleanNotes);
+        setUserNotes(sanitizeNotes(cloudNotes));
 
         // Asynchronously clean up any test notes from Cloud Firestore
         const testNotesInCloud = cloudNotes.filter((n) => n.id.startsWith('perf-test-'));
@@ -240,11 +206,11 @@ export function App() {
 
     if (first.gregorianYear === last.gregorianYear) {
       if (first.gregorianMonth === last.gregorianMonth) {
-        return `${first.gregorianMonthNameAr} ${num(first.gregorianYear)} م`;
+        return `${first.gregorianMonthNameAr} (${num(first.gregorianMonth)}) ${num(first.gregorianYear)} م`;
       }
-      return `${first.gregorianMonthNameAr} - ${last.gregorianMonthNameAr} ${num(first.gregorianYear)} م`;
+      return `${first.gregorianMonthNameAr} (${num(first.gregorianMonth)}) - ${last.gregorianMonthNameAr} (${num(last.gregorianMonth)}) ${num(first.gregorianYear)} م`;
     }
-    return `${first.gregorianMonthNameAr} ${num(first.gregorianYear)} - ${last.gregorianMonthNameAr} ${num(last.gregorianYear)} م`;
+    return `${first.gregorianMonthNameAr} (${num(first.gregorianMonth)}) ${num(first.gregorianYear)} - ${last.gregorianMonthNameAr} (${num(last.gregorianMonth)}) ${num(last.gregorianYear)} م`;
   }, [calendarData.days, useArabicDigits]);
 
   // Keep selected day within valid month days
@@ -361,7 +327,7 @@ export function App() {
   const handleAddNote = async (newNote: Omit<UserNote, 'id' | 'createdAt'>) => {
     const note: UserNote = {
       ...newNote,
-      id: `note-${Date.now()}`,
+      id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       createdAt: new Date().toISOString(),
     };
 
@@ -416,29 +382,50 @@ export function App() {
     await logOut();
   };
 
-  const todayDayInGrid = useMemo(() => {
-    if (currentYear === todayHijri.year && currentMonth === todayHijri.month) {
-      return todayHijri.day;
+  const todayDayInGrid =
+    currentYear === todayHijri.year && currentMonth === todayHijri.month ? todayHijri.day : null;
+
+  // Import / clear-all must also reach Firestore, otherwise the cloud listener
+  // brings the old notes back on the next launch.
+  const handleImportNotes = async (imported: UserNote[]) => {
+    const clean = sanitizeNotes(imported);
+    setUserNotes(clean);
+    localStorage.setItem('hijri_user_notes', JSON.stringify(clean));
+    if (user) {
+      try {
+        await syncLocalNotesToCloud(user.uid, clean);
+      } catch (err) {
+        console.error('Failed to upload imported notes:', err);
+      }
     }
-    if (currentYear === 1435 && currentMonth === 12) {
-      return 4;
+  };
+
+  const handleClearAllNotes = async () => {
+    const ids = userNotes.map((n) => n.id);
+    setUserNotes([]);
+    localStorage.setItem('hijri_user_notes', '[]');
+    if (user) {
+      try {
+        await deleteNotesFromCloud(user.uid, ids);
+      } catch (err) {
+        console.error('Failed to clear notes in cloud:', err);
+      }
     }
-    return null;
-  }, [currentYear, currentMonth, todayHijri.year, todayHijri.month, todayHijri.day]);
+  };
 
   return (
-    <div dir="rtl" className="w-full h-full min-h-screen bg-neutral-100 flex flex-col items-center">
-      {/* Native Full-Screen App Container (edge-to-edge on mobile, clean centered column on desktop) */}
-      <div className="w-full max-w-md h-full min-h-screen sm:min-h-screen bg-white text-neutral-800 flex flex-col justify-between shadow-xs sm:border-x sm:border-neutral-200/80 overflow-hidden relative">
+    <div dir="rtl" className="w-full h-[100dvh] max-h-[100dvh] bg-[#ECE8DE] flex flex-col items-center overflow-hidden">
+      {/* Native Full-Screen App Container (Layali Najd Warm Ivory + Subtle Geometric Texture) */}
+      <div className="w-full max-w-md h-[100dvh] max-h-[100dvh] bg-[#F8F6F1] najd-pattern text-[#252525] flex flex-col justify-between shadow-sm sm:border-x sm:border-[#E8E4DA] overflow-hidden relative">
 
         {/* Calendar View */}
         {activeTab === 'calendar' && (
-          <div className="flex-1 flex flex-col overflow-hidden bg-white">
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#F8F6F1]">
             {/* Swipable Calendar Area (Header + Grid) */}
             <div
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className="flex flex-col select-none touch-pan-y"
+              className="flex flex-col select-none touch-pan-y shrink-0"
             >
               {/* Modern Header */}
               <CalendarHeader
@@ -513,6 +500,7 @@ export function App() {
             deletedIslamicEventIds={deletedIslamicEventIds}
             onDeleteIslamicEvent={handleDeleteIslamicEvent}
             onRestoreAllIslamicEvents={handleRestoreAllIslamicEvents}
+            adjustment={adjustment}
           />
         )}
 
@@ -529,14 +517,8 @@ export function App() {
             onSignOut={handleSignOut}
             onBack={() => setActiveTab('calendar')}
             userNotes={userNotes}
-            onImportNotes={(imported) => {
-              setUserNotes(imported);
-              localStorage.setItem('hijri_user_notes', JSON.stringify(imported));
-            }}
-            onClearAllNotes={() => {
-              setUserNotes([]);
-              localStorage.setItem('hijri_user_notes', '[]');
-            }}
+            onImportNotes={handleImportNotes}
+            onClearAllNotes={handleClearAllNotes}
           />
         )}
 

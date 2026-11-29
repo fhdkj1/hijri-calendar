@@ -26,6 +26,7 @@ interface EventsListViewProps {
   deletedIslamicEventIds: string[];
   onDeleteIslamicEvent: (eventId: string, titleAr: string) => void;
   onRestoreAllIslamicEvents: () => void;
+  adjustment?: number;
 }
 
 export const EventsListView = ({
@@ -37,6 +38,7 @@ export const EventsListView = ({
   deletedIslamicEventIds,
   onDeleteIslamicEvent,
   onRestoreAllIslamicEvents,
+  adjustment = 0,
 }: EventsListViewProps) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
@@ -88,7 +90,7 @@ export const EventsListView = ({
   });
 
   return (
-    <div className="flex-1 flex flex-col bg-neutral-50/70 overflow-y-auto p-3.5 sm:p-4 select-none text-right smooth-scroll relative">
+    <div className="flex-1 flex flex-col bg-neutral-50/70 overflow-y-auto px-3.5 sm:px-4 pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-3.5 sm:pb-4 select-none text-right smooth-scroll relative">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-neutral-900/95 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg border border-neutral-700/60 flex items-center gap-2 animate-in fade-in slide-in-from-top-3 duration-200">
@@ -291,9 +293,20 @@ export const EventsListView = ({
                   type="button"
                   onClick={() => {
                     if (item.isGregorian && item.gregorianMonth && item.gregorianDay) {
+                      // A Hijri year spans two Gregorian years: pick the occurrence
+                      // that falls inside the Hijri year being viewed.
                       const approxGYear = Math.floor(621.57 + currentHijriYear * 0.97022);
-                      const gDate = new Date(approxGYear, item.gregorianMonth - 1, item.gregorianDay);
-                      const h = getHijriFromGregorian(gDate);
+                      let h = getHijriFromGregorian(
+                        new Date(approxGYear, item.gregorianMonth - 1, item.gregorianDay, 12),
+                        adjustment
+                      );
+                      for (const gy of [approxGYear - 1, approxGYear + 1, approxGYear + 2]) {
+                        if (h.year === currentHijriYear) break;
+                        h = getHijriFromGregorian(
+                          new Date(gy, item.gregorianMonth - 1, item.gregorianDay, 12),
+                          adjustment
+                        );
+                      }
                       onSelectEventDate(h.year, h.month, h.day);
                     } else {
                       const jumpMonth = item.month === 0 ? 1 : item.month;
