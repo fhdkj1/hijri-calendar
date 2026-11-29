@@ -152,7 +152,13 @@ export const SettingsView = ({
   // Events & Calendar Settings State
   const [categories, setCategories] = useState<string[]>(() => {
     const saved = localStorage.getItem('miqat_setting_categories');
-    return saved ? JSON.parse(saved) : ['عمل', 'عائلة', 'سفر', 'عبادات', 'شخصي'];
+    const fallback = ['عمل', 'عائلة', 'سفر', 'عبادات', 'شخصي'];
+    try {
+      const parsed = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) ? parsed.filter((c) => typeof c === 'string') : fallback;
+    } catch {
+      return fallback;
+    }
   });
   const [religiousEventsVisibility, setReligiousEventsVisibility] = useState<string>(() => {
     return localStorage.getItem('miqat_setting_religious_events') || 'الأعياد والمناسبات الإسلامية';

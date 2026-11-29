@@ -1,9 +1,29 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can read and write their own notes and settings
-    match /hijri_users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Shape and size checks so a signed-in user can't store arbitrary or huge
+    // documents (abuse / cost) or data that would break the app when synced back.
+    function isValidNote() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['hijriYear', 'hijriMonth', 'hijriDay', 'title', 'details',
+                               'icon', 'createdAt', 'updatedAt'])
+        && d.hijriYear is int && d.hijriYear >= 1 && d.hijriYear <= 9999
+        && d.hijriMonth is int && d.hijriMonth >= 1 && d.hijriMonth <= 12
+        && d.hijriDay is int && d.hijriDay >= 1 && d.hijriDay <= 30
+        && d.title is string && d.title.size() <= 200
+        && (!('details' in d) || (d.details is string && d.details.size() <= 2000))
+        && (!('icon' in d) || (d.icon is string && d.icon.size() <= 40))
+        && (!('createdAt' in d) || (d.createdAt is string && d.createdAt.size() <= 40))
+        && (!('updatedAt' in d) || (d.updatedAt is string && d.updatedAt.size() <= 40));
+    }
+
+    match /hijri_users/{userId}/notes/{noteId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId) && noteId.size() <= 100 && isValidNote();
     }
   }
 }

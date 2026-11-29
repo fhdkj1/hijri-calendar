@@ -41,6 +41,46 @@ export interface UserNote {
   createdAt: string;
 }
 
+export const NOTE_TITLE_MAX = 200;
+export const NOTE_DETAILS_MAX = 2000;
+
+const isInt = (v: unknown, min: number, max: number): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
+
+/**
+ * Keeps only well-formed notes. Data from localStorage, imported backup files and
+ * Firestore is untrusted: one malformed note (e.g. a non-string title) would crash
+ * React rendering and, once persisted, white-screen the app on every launch.
+ */
+export function sanitizeNotes(input: unknown): UserNote[] {
+  if (!Array.isArray(input)) return [];
+  const out: UserNote[] = [];
+  const seen = new Set<string>();
+  for (const n of input) {
+    if (!n || typeof n !== 'object') continue;
+    const r = n as Record<string, unknown>;
+    if (typeof r.id !== 'string' || !r.id || r.id.length > 100 || seen.has(r.id)) continue;
+    if (r.id.startsWith('perf-test-')) continue;
+    if (!isInt(r.hijriYear, 1, 9999) || !isInt(r.hijriMonth, 1, 12) || !isInt(r.hijriDay, 1, 30)) continue;
+    if (typeof r.title !== 'string') continue;
+    seen.add(r.id);
+    out.push({
+      id: r.id,
+      hijriYear: r.hijriYear,
+      hijriMonth: r.hijriMonth,
+      hijriDay: r.hijriDay,
+      title: r.title.slice(0, NOTE_TITLE_MAX),
+      details: typeof r.details === 'string' ? r.details.slice(0, NOTE_DETAILS_MAX) : '',
+      icon: typeof r.icon === 'string' && r.icon.length <= 40 ? r.icon : 'pin',
+      createdAt:
+        typeof r.createdAt === 'string' && !isNaN(Date.parse(r.createdAt))
+          ? r.createdAt
+          : new Date().toISOString(),
+    });
+  }
+  return out;
+}
+
 export const HIJRI_MONTHS_AR = [
   'محرم',
   'صفر',
@@ -381,19 +421,20 @@ export function getIslamicEvents(
  * Returns Hijri year, month, and day for any Gregorian date using Intl Umm al-Qura.
  * Supports manual adjustment (-2 to +2 days).
  */
+// Creating an Intl.DateTimeFormat is ~100x slower than using one, so build it once.
+const UMALQURA_FORMATTER = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+  day: 'numeric',
+  month: 'numeric',
+  year: 'numeric',
+});
+
 export function getHijriFromGregorian(date: Date, adjustment = 0): { year: number; month: number; day: number } {
   const adjusted = new Date(date);
   if (adjustment !== 0) {
     adjusted.setDate(adjusted.getDate() + adjustment);
   }
 
-  const formatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
-    day: 'numeric',
-    month: 'numeric',
-    year: 'numeric',
-  });
-
-  const parts = formatter.formatToParts(adjusted);
+  const parts = UMALQURA_FORMATTER.formatToParts(adjusted);
   let day = 1;
   let month = 1;
   let year = 1446;

@@ -26,6 +26,7 @@ interface EventsListViewProps {
   deletedIslamicEventIds: string[];
   onDeleteIslamicEvent: (eventId: string, titleAr: string) => void;
   onRestoreAllIslamicEvents: () => void;
+  adjustment?: number;
 }
 
 export const EventsListView = ({
@@ -37,6 +38,7 @@ export const EventsListView = ({
   deletedIslamicEventIds,
   onDeleteIslamicEvent,
   onRestoreAllIslamicEvents,
+  adjustment = 0,
 }: EventsListViewProps) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
@@ -291,9 +293,20 @@ export const EventsListView = ({
                   type="button"
                   onClick={() => {
                     if (item.isGregorian && item.gregorianMonth && item.gregorianDay) {
+                      // A Hijri year spans two Gregorian years: pick the occurrence
+                      // that falls inside the Hijri year being viewed.
                       const approxGYear = Math.floor(621.57 + currentHijriYear * 0.97022);
-                      const gDate = new Date(approxGYear, item.gregorianMonth - 1, item.gregorianDay);
-                      const h = getHijriFromGregorian(gDate);
+                      let h = getHijriFromGregorian(
+                        new Date(approxGYear, item.gregorianMonth - 1, item.gregorianDay, 12),
+                        adjustment
+                      );
+                      for (const gy of [approxGYear - 1, approxGYear + 1, approxGYear + 2]) {
+                        if (h.year === currentHijriYear) break;
+                        h = getHijriFromGregorian(
+                          new Date(gy, item.gregorianMonth - 1, item.gregorianDay, 12),
+                          adjustment
+                        );
+                      }
                       onSelectEventDate(h.year, h.month, h.day);
                     } else {
                       const jumpMonth = item.month === 0 ? 1 : item.month;

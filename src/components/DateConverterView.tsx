@@ -39,17 +39,29 @@ export const DateConverterView = ({
   const num = (val: number | string) =>
     useArabicDigits ? toArabicNumerals(val) : String(val);
 
+  // Clamp typed values: the inputs' min/max are not enforced while typing, and
+  // e.g. 31/2 silently rolled into March, a 30th of a 29-day Hijri month showed
+  // the next month's date, and a huge year threw a RangeError (white screen).
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const safeGYear = clamp(gYear, 1900, 2100);
+  const safeGMonth = clamp(gMonth, 1, 12);
+  const safeGDay = clamp(gDay, 1, new Date(safeGYear, safeGMonth, 0).getDate());
+  const safeHYear = clamp(hYear, 1300, 1500);
+  const hMonthStart = findHijriMonthStart(safeHYear, hMonth, adjustment);
+  const hMonthLength =
+    getHijriFromGregorian(new Date(hMonthStart.getTime() + 29 * 86400000), adjustment).day === 30 ? 30 : 29;
+  const safeHDay = clamp(hDay, 1, hMonthLength);
+
   // Result for Gregorian to Hijri
-  const gTargetDate = new Date(gYear, gMonth - 1, gDay, 12, 0, 0);
+  const gTargetDate = new Date(safeGYear, safeGMonth - 1, safeGDay, 12, 0, 0);
   const convertedHijri = getHijriFromGregorian(gTargetDate, adjustment);
   const gWeekdayIndex = getArabicWeekdayIndex(gTargetDate);
   const gEvents = getIslamicEvents(convertedHijri.month, convertedHijri.day);
 
   // Result for Hijri to Gregorian
-  const hMonthStart = findHijriMonthStart(hYear, hMonth, adjustment);
-  const convertedGregorian = new Date(hMonthStart.getTime() + (hDay - 1) * 86400000);
+  const convertedGregorian = new Date(hMonthStart.getTime() + (safeHDay - 1) * 86400000);
   const hWeekdayIndex = getArabicWeekdayIndex(convertedGregorian);
-  const hEvents = getIslamicEvents(hMonth, hDay);
+  const hEvents = getIslamicEvents(hMonth, safeHDay);
 
   return (
     <div className="flex-1 flex flex-col bg-neutral-50/70 overflow-y-auto px-4 pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-4 select-none text-right smooth-scroll">
@@ -146,7 +158,7 @@ export const DateConverterView = ({
               {HIJRI_MONTHS_AR[convertedHijri.month - 1]} {num(convertedHijri.year)} هـ
             </div>
             <div className="text-xs text-neutral-500 font-medium">
-              الموافق بالميلادي: {gYear}/{gMonth}/{gDay}م
+              الموافق بالميلادي: {safeGYear}/{safeGMonth}/{safeGDay}م
             </div>
 
             {gEvents.length > 0 && (
@@ -237,7 +249,7 @@ export const DateConverterView = ({
             )}
 
             <button
-              onClick={() => onSelectHijriDate(hYear, hMonth, hDay)}
+              onClick={() => onSelectHijriDate(safeHYear, hMonth, safeHDay)}
               className="mt-3 w-full py-2.5 bg-[#841c1c] text-white text-xs font-bold rounded-xl hover:bg-[#6e1414] shadow-xs transition active:scale-95 flex items-center justify-center gap-1.5"
             >
               <Calendar size={14} />

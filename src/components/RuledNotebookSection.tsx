@@ -5,6 +5,8 @@ import {
   type UserNote,
   toArabicNumerals,
   findHijriMonthStart,
+  NOTE_TITLE_MAX,
+  NOTE_DETAILS_MAX,
 } from '../utils/hijriCalendar';
 import { KaabaIcon, BalloonIcon, SaudiFlagIcon } from './CalendarIcons';
 import { EventIconRenderer, EventIconPicker } from './EventIcons';
@@ -87,18 +89,8 @@ export const RuledNotebookSection = ({
     }
     target.setHours(0, 0, 0, 0);
 
-    const realToday = new Date();
-    realToday.setHours(0, 0, 0, 0);
-
-    let refDate: Date;
-    if (currentYear && currentYear <= 1438) {
-      // Historical test mode (e.g. 1435/12 where day 4 was Today / 2014-09-28)
-      const s1435 = findHijriMonthStart(1435, 12);
-      refDate = new Date(s1435.getTime() + (4 - 1) * 86400000);
-      refDate.setHours(0, 0, 0, 0);
-    } else {
-      refDate = realToday;
-    }
+    const refDate = new Date();
+    refDate.setHours(0, 0, 0, 0);
 
     const diffMs = target.getTime() - refDate.getTime();
     diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
@@ -527,6 +519,7 @@ export const RuledNotebookSection = ({
                   type="text"
                   required
                   placeholder="مثال: موعد مهم، مناسبة عائلية، مراجعة..."
+                  maxLength={NOTE_TITLE_MAX}
                   value={newNoteTitle}
                   onChange={(e) => setNewNoteTitle(e.target.value)}
                   className="w-full text-sm border border-[#E8E4DA] bg-white rounded-xl px-3 py-2 text-[#252525] focus:outline-none focus:ring-2 focus:ring-[#183B3A] transition"
@@ -546,6 +539,7 @@ export const RuledNotebookSection = ({
                 <textarea
                   rows={2}
                   placeholder="ملاحظات وتفاصيل..."
+                  maxLength={NOTE_DETAILS_MAX}
                   value={newNoteDetails}
                   onChange={(e) => setNewNoteDetails(e.target.value)}
                   className="w-full text-xs border border-[#E8E4DA] bg-white rounded-xl px-3 py-2 text-[#252525] focus:outline-none focus:ring-2 focus:ring-[#183B3A] transition"
@@ -592,6 +586,7 @@ export const RuledNotebookSection = ({
                   type="text"
                   required
                   placeholder="عنوان المناسبة..."
+                  maxLength={NOTE_TITLE_MAX}
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   className="w-full text-sm border border-[#E8E4DA] bg-white rounded-xl px-3 py-2 text-[#252525] focus:outline-none focus:ring-2 focus:ring-[#183B3A] transition"
@@ -629,6 +624,7 @@ export const RuledNotebookSection = ({
                 <textarea
                   rows={2}
                   placeholder="ملاحظات وتفاصيل..."
+                  maxLength={NOTE_DETAILS_MAX}
                   value={editDetails}
                   onChange={(e) => setEditDetails(e.target.value)}
                   className="w-full text-xs border border-[#E8E4DA] bg-white rounded-xl px-3 py-2 text-[#252525] focus:outline-none focus:ring-2 focus:ring-[#183B3A] transition"
