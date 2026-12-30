@@ -276,7 +276,7 @@ export function App() {
     setSelectedDay(1);
   };
 
-  // Swipe gesture handling for month navigation (Right = Next, Left = Previous)
+  // Swipe gesture handling for month navigation (Left = Next, Right = Previous)
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
 
@@ -301,11 +301,11 @@ export function App() {
     // Threshold: at least 40px horizontal movement, and horizontal distance > vertical distance
     if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY) * 1.2) {
       if (diffX > 0) {
-        // Swiped Right -> Next Month
-        handleNextMonth();
-      } else {
-        // Swiped Left -> Previous Month
+        // Swiped Right -> Previous Month
         handlePrevMonth();
+      } else {
+        // Swiped Left -> Next Month
+        handleNextMonth();
       }
     }
   };

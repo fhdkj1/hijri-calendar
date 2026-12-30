@@ -441,7 +441,7 @@ export const SettingsView = ({
                   <div className="text-sm font-bold text-neutral-900 group-hover:text-[#7a1616] transition">
                     عام
                   </div>
-                  <div className="text-[11px] text-neutral-500 mt-0.5">
+                  <div className="text-[13px] text-neutral-500 mt-0.5">
                     اللغة، التقويم، المنطقة الزمنية، بداية الأسبوع، أم القرى
                   </div>
                 </div>
@@ -463,7 +463,7 @@ export const SettingsView = ({
                   <div className="text-sm font-bold text-neutral-900 group-hover:text-[#7a1616] transition">
                     المظهر
                   </div>
-                  <div className="text-[11px] text-neutral-500 mt-0.5">
+                  <div className="text-[13px] text-neutral-500 mt-0.5">
                     الوضع ({themeMode})، ألوان التطبيق
                   </div>
                 </div>
@@ -485,7 +485,7 @@ export const SettingsView = ({
                   <div className="text-sm font-bold text-neutral-900 group-hover:text-[#7a1616] transition">
                     التنبيهات
                   </div>
-                  <div className="text-[11px] text-neutral-500 mt-0.5">
+                  <div className="text-[13px] text-neutral-500 mt-0.5">
                     التذكيرات، إشعارات الأحداث، الوقت الافتراضي للتنبيه
                   </div>
                 </div>
@@ -507,7 +507,7 @@ export const SettingsView = ({
                   <div className="text-sm font-bold text-neutral-900 group-hover:text-[#7a1616] transition">
                     الأحداث والتقويم
                   </div>
-                  <div className="text-[11px] text-neutral-500 mt-0.5">
+                  <div className="text-[13px] text-neutral-500 mt-0.5">
                     إدارة الفئات، إظهار المناسبات الدينية، الخدمات المتصلة
                   </div>
                 </div>
@@ -529,7 +529,7 @@ export const SettingsView = ({
                   <div className="text-sm font-bold text-neutral-900 group-hover:text-[#7a1616] transition">
                     البيانات والنسخ الاحتياطي
                   </div>
-                  <div className="text-[11px] text-neutral-500 mt-0.5">
+                  <div className="text-[13px] text-neutral-500 mt-0.5">
                     المزامنة السحابية عبر Google، تصدير واستيراد، إعادة التعيين
                   </div>
                 </div>
@@ -551,7 +551,7 @@ export const SettingsView = ({
                   <div className="text-sm font-bold text-neutral-900 group-hover:text-[#7a1616] transition">
                     حول التطبيق
                   </div>
-                  <div className="text-[11px] text-neutral-500 mt-0.5">
+                  <div className="text-[13px] text-neutral-500 mt-0.5">
                     إصدار التطبيق 1.0.0، المساعدة والدعم، سياسة الخصوصية
                   </div>
                 </div>
@@ -904,7 +904,7 @@ export const SettingsView = ({
                 <div className="flex items-center gap-2.5">
                   <div className="text-right">
                     <div className="font-bold text-neutral-900 text-xs">{user.displayName}</div>
-                    <div className="text-[10px] text-neutral-500 font-sans">{user.email}</div>
+                    <div className="text-[12px] text-neutral-500 font-sans">{user.email}</div>
                   </div>
                   {user.photoURL ? (
                     <img
@@ -1646,7 +1646,7 @@ export const SettingsView = ({
               </div>
             </div>
 
-            <div className="bg-emerald-50/90 border border-emerald-200/80 rounded-2xl p-3 text-[11px] text-emerald-900 flex items-center gap-2.5">
+            <div className="bg-emerald-50/90 border border-emerald-200/80 rounded-2xl p-3 text-[13px] text-emerald-900 flex items-center gap-2.5">
               <CloudCheck size={18} className="text-emerald-700 shrink-0" />
               <span className="leading-relaxed">
                 مناسباتك ستبقى محفوظة دائماً بأمان في حساب Google السحابي.
@@ -1664,7 +1664,7 @@ export const SettingsView = ({
                     <Smartphone size={13} className="text-[#7a1616]" />
                     <span>الاحتفاظ بالمناسبات على هذا الجهاز</span>
                   </div>
-                  <div className="text-[10.5px] text-neutral-500">
+                  <div className="text-[13px] text-neutral-500">
                     تبقى المناسبات ظاهرة في التقويم على هاتفك بعد الخروج.
                   </div>
                 </div>
@@ -1681,7 +1681,7 @@ export const SettingsView = ({
                     <Trash2 size={13} className="text-red-600" />
                     <span>مسح المناسبات من هذا الجهاز</span>
                   </div>
-                  <div className="text-[10.5px] text-red-600/80">
+                  <div className="text-[13px] text-red-600/80">
                     إفراغ التقويم على هذا الجهاز فقط (محفوظة في السحابة).
                   </div>
                 </div>

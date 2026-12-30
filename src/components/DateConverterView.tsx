@@ -67,7 +67,7 @@ export const DateConverterView = ({
     <div className="flex-1 flex flex-col bg-neutral-50/70 overflow-y-auto px-4 pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-4 select-none text-right smooth-scroll">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-200/80">
-        <span className="text-[11px] bg-amber-100/80 text-amber-900 px-2.5 py-1 rounded-full font-bold">
+        <span className="text-[13px] bg-amber-100/80 text-amber-900 px-2.5 py-1 rounded-full font-bold">
           تقويم أم القرى
         </span>
         <h2 className="text-base font-bold text-neutral-900 flex items-center gap-1.5">
@@ -109,7 +109,7 @@ export const DateConverterView = ({
             </label>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <span className="block text-[11px] font-medium text-neutral-500 mb-1">اليوم</span>
+                <span className="block text-[13px] font-medium text-neutral-500 mb-1">اليوم</span>
                 <input
                   type="number"
                   min={1}
@@ -120,7 +120,7 @@ export const DateConverterView = ({
                 />
               </div>
               <div>
-                <span className="block text-[11px] font-medium text-neutral-500 mb-1">الشهر</span>
+                <span className="block text-[13px] font-medium text-neutral-500 mb-1">الشهر</span>
                 <input
                   type="number"
                   min={1}
@@ -131,7 +131,7 @@ export const DateConverterView = ({
                 />
               </div>
               <div>
-                <span className="block text-[11px] font-medium text-neutral-500 mb-1">السنة</span>
+                <span className="block text-[13px] font-medium text-neutral-500 mb-1">السنة</span>
                 <input
                   type="number"
                   min={1900}
@@ -187,7 +187,7 @@ export const DateConverterView = ({
             </label>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <span className="block text-[11px] font-medium text-neutral-500 mb-1">اليوم</span>
+                <span className="block text-[13px] font-medium text-neutral-500 mb-1">اليوم</span>
                 <input
                   type="number"
                   min={1}
@@ -198,7 +198,7 @@ export const DateConverterView = ({
                 />
               </div>
               <div>
-                <span className="block text-[11px] font-medium text-neutral-500 mb-1">الشهر</span>
+                <span className="block text-[13px] font-medium text-neutral-500 mb-1">الشهر</span>
                 <select
                   value={hMonth}
                   onChange={(e) => setHMonth(parseInt(e.target.value, 10))}
@@ -212,7 +212,7 @@ export const DateConverterView = ({
                 </select>
               </div>
               <div>
-                <span className="block text-[11px] font-medium text-neutral-500 mb-1">السنة الهجرية</span>
+                <span className="block text-[13px] font-medium text-neutral-500 mb-1">السنة الهجرية</span>
                 <input
                   type="number"
                   min={1300}

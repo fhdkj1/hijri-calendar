@@ -101,7 +101,7 @@ export const EventsListView = ({
 
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-neutral-200/80 mb-3">
-        <span className="text-[11px] bg-amber-100/90 text-amber-900 px-3 py-1 rounded-full font-bold shadow-2xs">
+        <span className="text-[13px] bg-amber-100/90 text-amber-900 px-3 py-1 rounded-full font-bold shadow-2xs">
           التقويم الهجري الدائم
         </span>
         <h2 className="text-base font-bold text-neutral-900 flex items-center gap-1.5">
@@ -123,12 +123,12 @@ export const EventsListView = ({
             <div className="text-xs sm:text-sm font-bold text-neutral-900 flex items-center gap-1.5">
               <span>مزامنة وتنزيل الأيام الإسلامية</span>
               {deletedIslamicEventIds.length > 0 && (
-                <span className="text-[10px] bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[12px] bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full font-bold">
                   محذوف {num(deletedIslamicEventIds.length)}
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-neutral-600 mt-0.5">
+            <p className="text-[13px] text-neutral-600 mt-0.5">
               {deletedIslamicEventIds.length > 0
                 ? 'انقر لتنزيل واستعادة جميع الأيام الإسلامية التي قمت بحذفها'
                 : 'تحديث ومزامنة كافة الأعياد والمناسبات مع التقويم'}
@@ -160,13 +160,13 @@ export const EventsListView = ({
             <span className="w-5 h-5 rounded-full bg-white shadow-sm transition-transform" />
           </div>
           <span
-            className={`text-[11px] font-bold px-2 py-0.5 rounded-full transition-colors ${
+            className={`text-[13px] font-bold px-2 py-0.5 rounded-full transition-colors ${
               showIslamicEvents
                 ? 'bg-emerald-100 text-emerald-800'
                 : 'bg-neutral-100 text-neutral-600'
             }`}
           >
-            {showIslamicEvents ? 'ظاهرة بالتقويم' : 'مخفية بالتقويم'}
+            {showIslamicEvents ? 'ظاهرة' : 'مخفية'}
           </span>
         </div>
 
@@ -175,7 +175,7 @@ export const EventsListView = ({
             <span>إظهار الأيام الإسلامية بالتقويم</span>
             <Sparkles size={13} className="text-amber-600" />
           </div>
-          <p className="text-[11px] text-neutral-500 mt-0.5">
+          <p className="text-[13px] text-neutral-500 mt-0.5">
             إظهار أيقونات المناسبات (كعبة، بالون، هلال) داخل خانات الأيام
           </p>
         </div>
@@ -228,13 +228,13 @@ export const EventsListView = ({
               <div className="flex items-start justify-between gap-2">
                 {/* Perpetual Hijri Day Badge */}
                 <div className="flex flex-col items-start gap-1">
-                  <span className="text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-200/70 px-2.5 py-0.5 rounded-full inline-block">
+                  <span className="text-[13px] font-bold text-amber-900 bg-amber-50 border border-amber-200/70 px-2.5 py-0.5 rounded-full inline-block">
                     {useArabicDigits
                       ? toArabicNumerals(item.dayLabelAr)
                       : item.dayLabelAr}
                   </span>
                   {item.isHoliday && (
-                    <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">
+                    <span className="text-[12px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">
                       إجازة رسمية
                     </span>
                   )}
@@ -246,7 +246,7 @@ export const EventsListView = ({
                     <h3 className="font-bold text-neutral-900 text-sm leading-snug">
                       {item.titleAr}
                     </h3>
-                    <div className="text-[11px] text-neutral-400 font-sans">
+                    <div className="text-[13px] text-neutral-400 font-sans">
                       {item.titleEn}
                     </div>
                   </div>
@@ -281,7 +281,7 @@ export const EventsListView = ({
                     e.stopPropagation();
                     setConfirmDeleteEvent(item);
                   }}
-                  className="flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-700 bg-rose-50/70 hover:bg-rose-100/80 px-2.5 py-1 rounded-xl border border-rose-200/60 transition cursor-pointer active:scale-95"
+                  className="flex items-center gap-1 text-[13px] font-bold text-rose-600 hover:text-rose-700 bg-rose-50/70 hover:bg-rose-100/80 px-2.5 py-1 rounded-xl border border-rose-200/60 transition cursor-pointer active:scale-95"
                   title="حذف هذا اليوم من كامل التقويم"
                 >
                   <Trash2 size={13} />
@@ -313,7 +313,7 @@ export const EventsListView = ({
                       onSelectEventDate(currentHijriYear, jumpMonth, item.day);
                     }
                   }}
-                  className="flex items-center gap-1 text-[11px] font-bold text-[#841c1c] hover:text-[#6e1616] bg-amber-50/60 hover:bg-amber-100/70 px-2.5 py-1 rounded-xl border border-amber-200/60 transition cursor-pointer active:scale-95"
+                  className="flex items-center gap-1 text-[13px] font-bold text-[#841c1c] hover:text-[#6e1616] bg-amber-50/60 hover:bg-amber-100/70 px-2.5 py-1 rounded-xl border border-amber-200/60 transition cursor-pointer active:scale-95"
                   title="عرض هذا اليوم في التقويم الهجري"
                 >
                   <Calendar size={13} />
@@ -353,7 +353,7 @@ export const EventsListView = ({
             <p className="text-xs text-neutral-600 text-center mb-4 leading-relaxed">
               هل أنت متأكد من حذف «<span className="font-bold text-neutral-900">{confirmDeleteEvent.titleAr}</span>» ({confirmDeleteEvent.dayLabelAr}) من كامل التقويم لجميع السنوات؟
               <br />
-              <span className="text-[11px] text-amber-700 font-semibold block mt-1">
+              <span className="text-[13px] text-amber-700 font-semibold block mt-1">
                 يمكنك استعادتها وتنزيلها في أي وقت عبر زر «مزامنة وتنزيل الأيام الإسلامية».
               </span>
             </p>
