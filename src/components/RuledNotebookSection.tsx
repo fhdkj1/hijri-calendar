@@ -252,7 +252,7 @@ export const RuledNotebookSection = ({
           <div className="flex items-center bg-[#F1EEE7] p-0.5 rounded-full border border-[#E8E4DA]">
             <button
               onClick={() => setActiveSegment('month')}
-              className={`px-3 py-1 rounded-full text-xs transition-all ${
+              className={`px-2.5 py-1 rounded-full text-[13px] whitespace-nowrap transition-all ${
                 activeSegment === 'month'
                   ? 'bg-[#183B3A] text-white font-bold shadow-xs'
                   : 'text-[#8C8C8C] hover:text-[#252525] font-medium'
@@ -262,7 +262,7 @@ export const RuledNotebookSection = ({
             </button>
             <button
               onClick={() => setActiveSegment('day')}
-              className={`px-3 py-1 rounded-full text-xs transition-all ${
+              className={`px-2.5 py-1 rounded-full text-[13px] whitespace-nowrap transition-all ${
                 activeSegment === 'day'
                   ? 'bg-[#183B3A] text-white font-bold shadow-xs'
                   : 'text-[#8C8C8C] hover:text-[#252525] font-medium'
@@ -281,7 +281,7 @@ export const RuledNotebookSection = ({
             title="إضافة مناسبة أو تذكير"
           >
             <Plus size={13} className="stroke-[2.5]" />
-            <span>إضافة مناسبة</span>
+            <span>إضافة</span>
           </button>
         )}
       </div>
@@ -331,7 +331,7 @@ export const RuledNotebookSection = ({
                           <div className="text-sm font-bold text-[#252525] leading-snug">
                             {item.title}
                           </div>
-                          <div className="text-[11px] text-[#8C8C8C] font-medium mt-0.5">
+                          <div className="text-[13px] text-[#8C8C8C] font-medium mt-0.5">
                             {num(item.day)} {selectedDayInfo?.monthNameAr || ''} {num(currentYear || 1448)}هـ
                           </div>
                         </div>
@@ -340,7 +340,7 @@ export const RuledNotebookSection = ({
                       {/* Left: Countdown Badge & Actions */}
                       <div className="flex items-center gap-1.5">
                         <span
-                          className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border leading-tight ${
+                          className={`text-[13px] font-bold px-2.5 py-0.5 rounded-full border leading-tight ${
                             timing.isToday
                               ? 'bg-[#183B3A] text-white border-[#183B3A]'
                               : 'bg-[#B68B4C]/15 text-[#B68B4C] border-[#B68B4C]/30'
@@ -420,14 +420,14 @@ export const RuledNotebookSection = ({
                           {event.titleAr}
                         </div>
                         {event.description && (
-                          <div className="text-[11px] text-[#8C8C8C] mt-0.5">
+                          <div className="text-[13px] text-[#8C8C8C] mt-0.5">
                             {event.description}
                           </div>
                         )}
                       </div>
                     </div>
                     <span
-                      className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border ${
+                      className={`text-[13px] font-bold px-2.5 py-0.5 rounded-full border ${
                         timing.isToday
                           ? 'bg-[#183B3A] text-white border-[#183B3A]'
                           : 'bg-[#B68B4C]/15 text-[#B68B4C] border-[#B68B4C]/30'
@@ -456,7 +456,7 @@ export const RuledNotebookSection = ({
                         {note.title}
                       </div>
                       {note.details && (
-                        <div className="text-[11px] text-[#8C8C8C] mt-0.5">
+                        <div className="text-[13px] text-[#8C8C8C] mt-0.5">
                           {note.details}
                         </div>
                       )}
@@ -464,7 +464,7 @@ export const RuledNotebookSection = ({
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border ${
+                      className={`text-[13px] font-bold px-2.5 py-0.5 rounded-full border ${
                         timing.isToday
                           ? 'bg-[#183B3A] text-white border-[#183B3A]'
                           : 'bg-[#B68B4C]/15 text-[#B68B4C] border-[#B68B4C]/30'
@@ -674,11 +674,11 @@ export const RuledNotebookSection = ({
                 {noteToDelete.title}
               </div>
               {noteToDelete.details && (
-                <div className="text-[11px] text-neutral-500 mt-1 line-clamp-2">
+                <div className="text-[13px] text-neutral-500 mt-1 line-clamp-2">
                   {noteToDelete.details}
                 </div>
               )}
-              <div className="text-[10px] text-neutral-400 mt-1">
+              <div className="text-[12px] text-neutral-400 mt-1">
                 اليوم: {num(noteToDelete.hijriDay)}
               </div>
             </div>

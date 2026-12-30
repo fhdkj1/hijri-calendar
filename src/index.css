@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Larger type scale for readability */
+@theme {
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+}
+
 @layer base {
   * {
     box-sizing: border-box;

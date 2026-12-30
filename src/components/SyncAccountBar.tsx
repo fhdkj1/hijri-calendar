@@ -84,7 +84,7 @@ export const SyncAccountBar: React.FC<SyncAccountBarProps> = ({
         <div className="flex items-center justify-between">
           <button
             onClick={handleSignOut}
-            className="flex items-center gap-1 text-[11px] text-neutral-500 hover:text-red-600 hover:bg-red-50 px-2 py-0.5 rounded-lg transition"
+            className="flex items-center gap-1 text-[13px] text-neutral-500 hover:text-red-600 hover:bg-red-50 px-2 py-0.5 rounded-lg transition"
             title="تسجيل الخروج"
           >
             <LogOut size={12} />
@@ -93,13 +93,13 @@ export const SyncAccountBar: React.FC<SyncAccountBarProps> = ({
 
           <div className="flex items-center gap-2">
             <div className="text-right">
-              <div className="flex items-center justify-end gap-1 text-[11px] font-bold text-neutral-800">
+              <div className="flex items-center justify-end gap-1 text-[13px] font-bold text-neutral-800">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="truncate max-w-[130px] sm:max-w-[180px]">
                   {user.displayName || user.email}
                 </span>
               </div>
-              <div className="text-[10px] text-emerald-700 flex items-center justify-end gap-1">
+              <div className="text-[12px] text-emerald-700 flex items-center justify-end gap-1">
                 <CloudCheck size={11} className="text-emerald-600" />
                 <span>المزامنة السحابية نشطة ({notesCount} مناسبة)</span>
               </div>
@@ -121,7 +121,7 @@ export const SyncAccountBar: React.FC<SyncAccountBarProps> = ({
       ) : (
         /* Not logged in / Call to action state */
         <div className="flex flex-col sm:flex-row items-center justify-between gap-1.5 py-0.5">
-          <div className="flex items-center gap-1.5 text-neutral-600 text-[11px]">
+          <div className="flex items-center gap-1.5 text-neutral-600 text-[13px]">
             <CloudOff size={13} className="text-amber-600 shrink-0" />
             <span>للمزامنة بين هاتفين: سجّل بحساب Google لحفظ مناسباتك سحابياً</span>
           </div>
@@ -129,7 +129,7 @@ export const SyncAccountBar: React.FC<SyncAccountBarProps> = ({
           <button
             onClick={handleSignIn}
             disabled={isSigningIn}
-            className="w-full sm:w-auto flex items-center justify-center gap-1.5 bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-xs transition"
+            className="w-full sm:w-auto flex items-center justify-center gap-1.5 bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-white text-[13px] font-bold px-3 py-1.5 rounded-xl shadow-xs transition"
           >
             {isSigningIn ? (
               <>
@@ -147,7 +147,7 @@ export const SyncAccountBar: React.FC<SyncAccountBarProps> = ({
       )}
 
       {errorMessage && (
-        <div className="mt-1 text-[10px] text-red-600 text-center font-medium">
+        <div className="mt-1 text-[12px] text-red-600 text-center font-medium">
           {errorMessage}
         </div>
       )}

@@ -41,8 +41,8 @@ export const CalendarGrid = ({
           return (
             <div
               key={name}
-              className={`py-1 text-[11px] sm:text-xs font-medium tracking-tight ${
-                isFriday ? 'text-[#B68B4C] font-semibold' : 'text-[#8C8C8C]'
+              className={`py-1 text-sm font-medium tracking-tight ${
+                isFriday ? 'text-[#B68B4C] font-semibold' : 'text-[#6B6B6B]'
               }`}
             >
               {name}
@@ -51,13 +51,13 @@ export const CalendarGrid = ({
         })}
       </div>
 
-      {/* Days Grid: 7 columns, breathable compact cells without heavy borders */}
-      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+      {/* Days Grid: 7 columns, separated by table lines */}
+      <div className="grid grid-cols-7 border-t border-r border-[#D8D1C1]">
         {/* Leading blank cells */}
         {leadingBlanks.map((_, idx) => (
           <div
             key={`blank-${idx}`}
-            className="min-h-[44px] sm:min-h-[52px] rounded-xl opacity-0"
+            className="min-h-[56px] border-b border-l border-[#D8D1C1]"
           />
         ))}
 
@@ -85,9 +85,9 @@ export const CalendarGrid = ({
             <div
               key={dayInfo.day}
               onClick={() => onSelectDay(dayInfo.day)}
-              className={`relative min-h-[44px] sm:min-h-[52px] py-0.5 px-0.5 rounded-xl flex flex-col items-center justify-between cursor-pointer transition-all duration-150 active:scale-95 ${
+              className={`relative min-w-0 min-h-[56px] py-0.5 border-b border-l border-[#D8D1C1] flex flex-col items-center justify-between cursor-pointer transition-all duration-150 active:scale-95 ${
                 isSelected
-                  ? 'bg-[#F1EEE7] border border-[#183B3A]/25 shadow-2xs'
+                  ? 'bg-[#E9E3D6]'
                   : isToday
                   ? 'bg-[#F1EEE7]/60 hover:bg-[#F1EEE7]'
                   : 'bg-transparent hover:bg-[#F1EEE7]/50'
@@ -97,14 +97,14 @@ export const CalendarGrid = ({
               <div className="flex flex-col items-center justify-center">
                 {isSelected || isToday ? (
                   <span
-                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#183B3A] text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs leading-none"
+                    className="w-8 h-8 rounded-full bg-[#183B3A] text-white flex items-center justify-center font-bold text-xl shadow-xs leading-none"
                     title={isToday ? 'اليوم' : 'اليوم المحدد'}
                   >
                     {num(dayInfo.day)}
                   </span>
                 ) : (
                   <span
-                    className={`w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center text-xs sm:text-sm font-semibold leading-none ${
+                    className={`w-8 h-8 flex items-center justify-center text-xl font-semibold leading-none ${
                       isFriday ? 'text-[#B68B4C] font-bold' : 'text-[#252525]'
                     }`}
                   >
@@ -113,20 +113,23 @@ export const CalendarGrid = ({
                 )}
               </div>
 
-              {/* Bottom: Smaller Gregorian Date + Event Icon */}
-              <div className="w-full flex items-center justify-center gap-1">
-                {/* Gregorian Day Number */}
-                <span className="font-sans text-[9px] sm:text-[10px] text-[#8C8C8C] font-medium leading-none">
+              {/* Bottom: Gregorian date, or a month badge on the 1st */}
+              {dayInfo.gregorianDay === 1 ? (
+                <span className="mb-0.5 max-w-full px-1 py-0.5 rounded-md bg-[#B68B4C] text-white text-[12px] font-bold leading-none tracking-tight whitespace-nowrap">
+                  1 {dayInfo.gregorianMonthNameAr}
+                </span>
+              ) : (
+                <span className="mb-0.5 font-sans text-[15px] text-[#6B6B6B] font-medium leading-none">
                   {dayInfo.gregorianDay}
                 </span>
+              )}
 
-                {/* Event Icon Indicator */}
-                {firstEventIcon ? (
-                  <div className="shrink-0 -mt-0.5" title={firstEventTitle || ''}>
-                    <EventIconRenderer icon={firstEventIcon} size={11} />
-                  </div>
-                ) : null}
-              </div>
+              {/* Event icon in the cell corner */}
+              {firstEventIcon ? (
+                <div className="absolute top-0.5 left-0.5" title={firstEventTitle || ''}>
+                  <EventIconRenderer icon={firstEventIcon} size={13} />
+                </div>
+              ) : null}
             </div>
           );
         })}
@@ -137,7 +140,7 @@ export const CalendarGrid = ({
         }).map((_, idx) => (
           <div
             key={`trailing-blank-${idx}`}
-            className="min-h-[44px] sm:min-h-[52px] rounded-xl opacity-0"
+            className="min-h-[56px] border-b border-l border-[#D8D1C1]"
           />
         ))}
       </div>

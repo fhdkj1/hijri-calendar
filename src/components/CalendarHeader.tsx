@@ -129,12 +129,12 @@ export const CalendarHeader = ({
       <div className="flex items-center justify-between">
         {/* Month Navigation & Title (Right in RTL) */}
         <div className="flex items-center gap-2">
-          {/* Next month button in RTL (points right) */}
+          {/* Prev month button in RTL (points right) */}
           <button
-            onClick={onNextMonth}
+            onClick={onPrevMonth}
             className="w-8 h-8 rounded-full flex items-center justify-center text-[#B68B4C] hover:bg-[#F1EEE7] active:scale-95 transition"
-            title="الشهر القادم"
-            aria-label="الشهر القادم"
+            title="الشهر السابق"
+            aria-label="الشهر السابق"
           >
             <ChevronRight size={20} className="stroke-[2.2]" />
           </button>
@@ -145,18 +145,18 @@ export const CalendarHeader = ({
               {formattedHeader}
             </h1>
             {gregorianMonthYear && (
-              <span className="text-[11px] sm:text-xs font-medium text-[#8C8C8C] tracking-tight mt-0.5 whitespace-nowrap">
+              <span className="text-[13px] sm:text-xs font-medium text-[#8C8C8C] tracking-tight mt-0.5 whitespace-nowrap">
                 {gregorianMonthYear}
               </span>
             )}
           </div>
 
-          {/* Prev month button in RTL (points left) */}
+          {/* Next month button in RTL (points left) */}
           <button
-            onClick={onPrevMonth}
+            onClick={onNextMonth}
             className="w-8 h-8 rounded-full flex items-center justify-center text-[#B68B4C] hover:bg-[#F1EEE7] active:scale-95 transition"
-            title="الشهر السابق"
-            aria-label="الشهر السابق"
+            title="الشهر القادم"
+            aria-label="الشهر القادم"
           >
             <ChevronLeft size={20} className="stroke-[2.2]" />
           </button>
@@ -234,7 +234,7 @@ export const CalendarHeader = ({
                 <div className="py-8 text-center text-neutral-400 text-xs sm:text-sm space-y-1">
                   <Search size={28} className="mx-auto mb-2 text-neutral-300" />
                   <p className="font-semibold text-neutral-600">البحث في المناسبات والملاحظات</p>
-                  <p className="text-[11px] text-neutral-400">
+                  <p className="text-[13px] text-neutral-400">
                     اكتب أي كلمة (مثل: عرفة، العيد، رمضان، موعد...) للوصول المباشر إليها
                   </p>
                 </div>
@@ -244,13 +244,13 @@ export const CalendarHeader = ({
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-bold text-neutral-500 px-1 pb-1 flex items-center justify-between">
+                  <div className="text-[13px] font-bold text-neutral-500 px-1 pb-1 flex items-center justify-between">
                     <span>
                       {filteredSearchResults.length > 50
                         ? `تم العثور على ${num(filteredSearchResults.length)} نتيجة (عرض أول 50):`
                         : `${num(filteredSearchResults.length)} نتيجة مطابقة:`}
                     </span>
-                    <span className="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full font-mono font-bold">
+                    <span className="text-[12px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full font-mono font-bold">
                       {num(filteredSearchResults.length)} إجمالي
                     </span>
                   </div>
@@ -264,7 +264,7 @@ export const CalendarHeader = ({
                       }}
                       className="p-2.5 rounded-xl border border-neutral-150 hover:border-[#841c1c]/50 hover:bg-amber-50/30 active:scale-[0.98] transition cursor-pointer flex items-center justify-between group"
                     >
-                      <span className="text-[11px] bg-neutral-100 group-hover:bg-amber-100 text-neutral-700 group-hover:text-amber-900 px-2 py-0.5 rounded-md font-mono font-bold shrink-0">
+                      <span className="text-[13px] bg-neutral-100 group-hover:bg-amber-100 text-neutral-700 group-hover:text-amber-900 px-2 py-0.5 rounded-md font-mono font-bold shrink-0">
                         {num(item.day)} {item.monthName} {num(item.year)} هـ
                       </span>
 
@@ -274,7 +274,7 @@ export const CalendarHeader = ({
                             {item.title}
                           </div>
                           {item.details && (
-                            <div className="text-[10px] text-neutral-500 font-sans line-clamp-1">
+                            <div className="text-[12px] text-neutral-500 font-sans line-clamp-1">
                               {item.details}
                             </div>
                           )}
