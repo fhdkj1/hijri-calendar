@@ -97,14 +97,14 @@ export const CalendarGrid = ({
               <div className="flex flex-col items-center justify-center">
                 {isSelected || isToday ? (
                   <span
-                    className="w-8 h-8 rounded-full bg-[#183B3A] text-white flex items-center justify-center font-bold text-xl shadow-xs leading-none"
+                    className="w-8 h-8 rounded-full bg-[#183B3A] text-white flex items-center justify-center font-bold text-[17px] shadow-xs leading-none"
                     title={isToday ? 'اليوم' : 'اليوم المحدد'}
                   >
                     {num(dayInfo.day)}
                   </span>
                 ) : (
                   <span
-                    className={`w-8 h-8 flex items-center justify-center text-xl font-semibold leading-none ${
+                    className={`w-8 h-8 flex items-center justify-center text-[17px] font-semibold leading-none ${
                       isFriday ? 'text-[#B68B4C] font-bold' : 'text-[#252525]'
                     }`}
                   >
@@ -119,7 +119,7 @@ export const CalendarGrid = ({
                   1 {dayInfo.gregorianMonthNameAr}
                 </span>
               ) : (
-                <span className="mb-0.5 font-sans text-[15px] text-[#6B6B6B] font-medium leading-none">
+                <span className="mb-0.5 font-sans text-[13px] text-[#6B6B6B] font-medium leading-none">
                   {dayInfo.gregorianDay}
                 </span>
               )}
